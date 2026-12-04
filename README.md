@@ -193,6 +193,7 @@ $ bin/skeleton disable terraform-plan-review
 📝  docs       docs-mermaid-diagrams        on     
 📝  docs       docs-plan-to-docs            on     user-invocable only
 📝  docs       docs-print-ready-pdf         on     
+☁️  gcp        android-apk-cloud-build      on     
 ☁️  gcp        gcp-billing-report           on     
 ☁️  gcp        gcp-cloud-run-deploy-verify  on     
 ☁️  gcp        gcp-cloudsql-data-api        on     
