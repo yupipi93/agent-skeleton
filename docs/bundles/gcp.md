@@ -1,7 +1,7 @@
 # ☁️ gcp
 
 On by default. Recipes for Google Cloud work that agents usually get subtly wrong:
-identity, IAP, deploy verification, OAuth, private databases and cost reports.
+identity, IAP, deploy verification, OAuth, private databases, cost reports and Android APK builds.
 
 ## Skills
 
@@ -13,6 +13,7 @@ identity, IAP, deploy verification, OAuth, private databases and cost reports.
 | `gcp-oauth-client-setup` | Google Auth Platform (branding, audience, scopes, clients), redirect URIs, the client secret in Secret Manager, OAuth behind IAP |
 | `gcp-cloudsql-data-api` | One-off SQL on private-IP Cloud SQL with `gcloud sql instances execute-sql`: enabling it, IAM, password secrets, limits, audit |
 | `gcp-billing-report` | Executive cost report (HTML and A4 PDF) from a billing CSV with `tools/billing-exec-report`: the five decisions, exit codes, review checklist |
+| `android-apk-cloud-build` | Ship a web tool as an Android APK built and signed in Cloud Build: WebView shell, notifications without Firebase (long-poll service), touch gestures, in-app updates through PackageInstaller, release shown in the UI, and the gotchas six audited releases found |
 
 ## Rule (always on)
 

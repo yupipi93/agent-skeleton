@@ -1,7 +1,7 @@
 name = "gcp"
 title = "Google Cloud"
 emoji = "☁️"
-description = "Google Cloud recipes: IAP impersonation, Cloud Run deploy checks, OAuth clients, Cloud SQL Data API, billing reports, identity routing."
+description = "Google Cloud recipes: IAP impersonation, Cloud Run deploy checks, OAuth clients, Cloud SQL Data API, billing reports, identity routing, Android APKs built in Cloud Build."
 version = "0.1.0"
 default_enabled = true
 requires = ["core"]
