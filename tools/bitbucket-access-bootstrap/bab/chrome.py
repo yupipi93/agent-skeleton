@@ -22,6 +22,7 @@ import json
 import os
 import signal
 import subprocess
+import sys
 import time
 import urllib.request
 from contextlib import contextmanager
@@ -34,6 +35,10 @@ BASE_FLAGS = (
     "--no-default-browser-check",
     "--window-size=1440,1000",
 )
+# macOS: without this flag Chrome opens a window at launch and takes the focus, also
+# through `open -g`. The working tab is then opened in the background (`background_page`).
+# Not on Linux, where the runs use a private display or the person's own.
+QUIET_FLAGS = ("--no-startup-window",) if sys.platform == "darwin" else ()
 # Linux: login and automated runs must share the cookie encryption key; `basic`
 # keeps it in the profile instead of a desktop keyring. Never set on macOS.
 LINUX_FLAGS = ("--password-store=basic",)
@@ -110,7 +115,8 @@ def start(dry_run: bool = False) -> None:
             "Close that window or run `stop`, then try again."
         )
     _launch(
-        [f"--remote-debugging-port={config.CDP_PORT}", "--remote-debugging-address=127.0.0.1"],
+        [f"--remote-debugging-port={config.CDP_PORT}", "--remote-debugging-address=127.0.0.1",
+         *QUIET_FLAGS],
         None,
         dry_run,
     )
@@ -157,6 +163,39 @@ def _is_app_page(page) -> bool:
     return not page.url.startswith(("devtools://", "chrome-extension://", "chrome://"))
 
 
+def connect(pw):
+    """Attach Playwright to the running Chrome, also when it has no window left.
+
+    Without any window Chrome unloads the profile and refuses Playwright's default setup
+    ("Browser context management is not supported"). A blank background tab, opened through
+    a connection without those defaults, loads the profile again."""
+    try:
+        return pw.chromium.connect_over_cdp(config.CDP_URL)
+    except Exception as exc:
+        if "context management is not supported" not in str(exc):
+            raise
+    bare = pw.chromium.connect_over_cdp(config.CDP_URL, no_defaults=True)
+    bare.new_browser_cdp_session().send(
+        "Target.createTarget", {"url": "about:blank", "background": True})
+    time.sleep(1.5)
+    return pw.chromium.connect_over_cdp(config.CDP_URL)
+
+
+def background_page(context):
+    """A new tab that leaves the focus where it is.
+
+    `context.new_page()` and `page.bring_to_front()` activate Chrome, and macOS then moves
+    the person to the desktop that window is on. A background target does not; clicks,
+    typing and screenshots work the same in it."""
+    session = context.browser.new_browser_cdp_session()
+    try:
+        with context.expect_page() as opened:
+            session.send("Target.createTarget", {"url": "about:blank", "background": True})
+        return opened.value
+    finally:
+        session.detach()
+
+
 @contextmanager
 def attached() -> Iterator:
     """The browser's working tab, for the duration of one command.
@@ -168,10 +207,9 @@ def attached() -> Iterator:
 
     start()
     with sync_playwright() as pw:
-        browser = pw.chromium.connect_over_cdp(config.CDP_URL)
+        browser = connect(pw)
         context = browser.contexts[0]
         pages = [p for p in context.pages if _is_app_page(p)]
-        page = pages[-1] if pages else context.new_page()
+        page = pages[-1] if pages else background_page(context)
         page.set_default_timeout(config.ACTION_TIMEOUT_MS)
-        page.bring_to_front()
         yield page
