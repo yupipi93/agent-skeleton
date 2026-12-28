@@ -33,6 +33,8 @@ graph LR
 - Every other browser command relaunches that profile with a debugging port bound to
   `127.0.0.1`, attaches, acts and detaches. The window stays where it stopped.
 - It is your Chrome binary but **not** your everyday profile.
+- On macOS every command but `login` works in the background: no window at launch, the tab
+  in a background window, so it never takes the focus or changes your desktop.
 - `stop` closes only the Chrome the tool launched (pidfile, checked against the profile
   path). It never kills by name or pattern.
 
